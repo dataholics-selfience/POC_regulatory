@@ -110,10 +110,13 @@ document.addEventListener('focusin',v=>{const e=at(v);e?show(e):hide()});documen
 document.addEventListener('keydown',v=>v.key==='Escape'&&hide());addEventListener('scroll',place,{passive:true});addEventListener('resize',place);
 const root=document.documentElement,flip=document.querySelector('[role=switch]'),tell=()=>flip.setAttribute('aria-checked',root.dataset.theme==='dark');tell();
 flip.addEventListener('click',()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';tell();try{localStorage.setItem('theme',root.dataset.theme)}catch(e){}});
-const menu=document.querySelector('nav'),links=[...menu.querySelectorAll('a')],parts=links.map(a=>document.querySelector(a.hash));let now=null;
+const menu=document.querySelector('nav'),links=[...menu.querySelectorAll('a')],parts=links.map(a=>document.querySelector(a.hash));let now=null,trip=0;
 // The section read now is the last one whose top passed a quarter of the window; of two side by side, or at the end of the page, the one the reader asked for.
 function mark(){const end=innerHeight+scrollY>=root.scrollHeight-2,top=e=>e.getBoundingClientRect().top,past=parts.filter(e=>top(e)<=innerHeight*(end?1:.25)),asked=past.find(e=>'#'+e.id===location.hash);
 let e=past.at(-1)||parts[0];if(asked&&top(asked)>=0)e=asked;if(e===now)return;now=e;
-for(const a of links)if(a.hash==='#'+e.id){a.setAttribute('aria-current','true');menu.scrollLeft=a.offsetLeft-menu.offsetLeft-16}else a.removeAttribute('aria-current')}
+for(const a of links)if(a.hash==='#'+e.id){a.setAttribute('aria-current','true');if(!trip)menu.scrollLeft=a.offsetLeft-menu.offsetLeft-16}else a.removeAttribute('aria-current')}
 for(const w of ['scroll','resize','hashchange'])addEventListener(w,mark,{passive:true});mark();
+// On the way to an entry the reader asked for, the menu stands still: sliding at every section passed, it took the next entry from under the finger.
+function travel(){clearTimeout(trip);trip=setTimeout(()=>trip=0,300)}
+menu.addEventListener('click',v=>v.target.closest('a')&&travel());addEventListener('scroll',()=>trip&&travel(),{passive:true});
 </script></body></html>
